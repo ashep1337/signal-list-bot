@@ -1,0 +1,34 @@
+services:
+  signal-api:
+    image: bbernhard/signal-cli-rest-api:latest
+    container_name: signal-api
+    restart: unless-stopped
+    environment:
+      - MODE=${SIGNAL_API_MODE:-json-rpc}
+    ports:
+      - "${SIGNAL_API_BIND:-127.0.0.1:8080}:8080"
+    volumes:
+      - signal_cli_config:/home/.local/share/signal-cli
+
+  grocery-bot:
+    build: .
+    container_name: signal-grocery-bot
+    restart: unless-stopped
+    depends_on:
+      - signal-api
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - "${WEB_UI_BIND:-0.0.0.0:8090}:8090"
+    environment:
+      - SIGNAL_API_URL=http://signal-api:8080
+      - DB_PATH=/data/grocery.db
+      - WEB_UI_HOST=0.0.0.0
+      - WEB_UI_PORT=8090
+    volumes:
+      - grocery_bot_data:/data
+
+volumes:
+  signal_cli_config:
+  grocery_bot_data:

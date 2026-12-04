@@ -1,0 +1,1176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Signal Lists</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #171a23;
+      --surface-2: #1f2430;
+      --border: #2c3344;
+      --text: #eef1f7;
+      --muted: #96a0b5;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --radius: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 18px 40px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .dot.connected { background: var(--green); }
+    .dot.connecting { background: var(--amber); }
+    .dot.error { background: var(--red); }
+
+    button, input[type="text"] {
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 500;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+    .btn:hover:not(:disabled) { background: #282f3f; border-color: #3d475e; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn.danger { color: #fca5a5; border-color: #4c2328; background: #261619; }
+    .btn.danger:hover:not(:disabled) { background: #361c21; }
+    .btn.sm { padding: 5px 10px; font-size: 0.82rem; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .setup-card {
+      margin-bottom: 20px;
+    }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: minmax(220px, 280px) 1fr;
+      gap: 22px;
+      align-items: start;
+      margin-top: 14px;
+    }
+
+    .qr-box {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 16px;
+      min-height: 240px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #374151;
+      text-align: center;
+      font-size: 0.88rem;
+    }
+
+    .qr-box img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .alert {
+      padding: 10px 13px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      margin-top: 10px;
+      border: 1px solid;
+    }
+    .alert.warn { background: #2b2111; border-color: #6b4c14; color: #fde68a; }
+    .alert.err { background: #2a1518; border-color: #6e272e; color: #fecaca; }
+    .alert code {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 8px;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 6px;
+      font-size: 0.8rem;
+      word-break: break-all;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+    }
+    input[type="text"]:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .chat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+      max-height: 68vh;
+      overflow-y: auto;
+    }
+
+    .chat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .chat-row:hover { border-color: #3f4a63; }
+    .chat-row.selected { border-color: var(--accent); background: #1c2538; }
+
+    .chat-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .chat-title {
+      font-weight: 600;
+      font-size: 0.93rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #333c50;
+      border-radius: 999px;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    .switch input:checked + .slider { background: var(--green); }
+    .switch input:checked + .slider::before { transform: translateX(18px); }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      margin: 12px 0 16px;
+    }
+
+    .tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--muted);
+      padding: 8px 14px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .tab.active {
+      color: var(--text);
+      border-bottom-color: var(--accent);
+    }
+
+    .add-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: 0 0 14px;
+    }
+
+    .items-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .check-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid #52607a;
+      background: transparent;
+      color: #fff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 0;
+      font-size: 0.78rem;
+    }
+    .check-btn:hover { border-color: var(--green); background: rgba(34, 197, 94, 0.16); }
+
+    .item-name {
+      font-size: 0.95rem;
+      word-break: break-word;
+    }
+
+    .item-by {
+      font-size: 0.76rem;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #d3d9e6;
+    }
+
+    .emoji-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .emoji-btn {
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    .emoji-btn:hover { border-color: var(--accent); }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      margin-bottom: 10px;
+    }
+
+    .toggle-row .title { font-weight: 600; font-size: 0.9rem; }
+    .toggle-row .desc { font-size: 0.78rem; color: var(--muted); }
+
+    .empty {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: #1d2536;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 860px) {
+      .workspace, .setup-grid { grid-template-columns: 1fr; }
+      .chat-list { max-height: 320px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <span style="font-size: 1.45rem;">📋</span>
+        <h1>Signal Lists</h1>
+      </div>
+      <div class="header-actions">
+        <span class="pill" id="statusPill">
+          <span class="dot" id="statusDot"></span>
+          <span id="statusText">Checking...</span>
+        </span>
+        <span class="pill hidden" id="phonePill"></span>
+        <button class="btn sm" id="toggleSetupBtn" type="button">Link Phone</button>
+      </div>
+    </header>
+
+    <section class="card setup-card hidden" id="setupSection">
+      <div class="section-head">
+        <h2>Link Your Signal Account</h2>
+        <button class="btn sm hidden" id="closeSetupBtn" type="button">Hide</button>
+      </div>
+      <div class="setup-grid">
+        <div class="qr-box" id="qrBox">
+          <span>Click "Generate QR Code" to link your phone.</span>
+        </div>
+        <div>
+          <div class="field">
+            <label for="deviceNameInput">Linked Device Name</label>
+            <div class="add-form">
+              <input id="deviceNameInput" type="text" value="signal-lists" placeholder="signal-lists" />
+              <button class="btn primary" id="loadQrBtn" type="button">Generate QR Code</button>
+            </div>
+          </div>
+          <p class="hint">
+            1. Open <strong>Signal</strong> on your phone.<br />
+            2. Go to <strong>Settings → Linked Devices → Link New Device</strong>.<br />
+            3. Scan the QR code. This page automatically detects the link once scanning finishes.
+          </p>
+          <div id="accountSwitcher" class="hidden" style="margin-top: 12px;">
+            <label style="display:block;font-size:0.84rem;font-weight:600;margin-bottom:6px;">
+              Detected Linked Accounts
+            </label>
+            <div id="accountButtons" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+          </div>
+          <div id="setupAlert" class="hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <main class="workspace" id="workspace">
+      <section class="card">
+        <div class="section-head">
+          <h2>Signal Groups</h2>
+          <button class="btn sm" id="refreshGroupsBtn" type="button">↻ Refresh</button>
+        </div>
+        <input id="groupFilter" type="text" placeholder="Filter groups..." />
+        <div id="groupsWarning" class="alert warn hidden"></div>
+        <div class="chat-list" id="chatList"></div>
+      </section>
+
+      <section class="card" id="detailCard">
+        <div class="empty" id="detailEmpty">
+          Select a Signal group on the left to view its list or customize its settings.
+        </div>
+
+        <div id="detailBody" class="hidden">
+          <div class="section-head">
+            <div style="min-width: 0;">
+              <h2 id="detailTitle" style="font-size: 1.15rem;"></h2>
+              <div class="chat-sub" id="detailSub"></div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn sm" id="sendSignalBtn" type="button">Send List to Signal</button>
+            </div>
+          </div>
+
+          <div class="tabs">
+            <button class="tab active" data-tab="items" type="button">Items</button>
+            <button class="tab" data-tab="settings" type="button">Settings</button>
+          </div>
+
+          <div id="itemsTab">
+            <form class="add-form" id="addItemForm">
+              <input id="addItemInput" type="text" placeholder="Add an item..." autocomplete="off" />
+              <button class="btn primary" type="submit">Add</button>
+            </form>
+            <p class="hint" id="addItemHint"></p>
+            <ul class="items-list" id="itemsList"></ul>
+            <div class="empty hidden" id="itemsEmpty">This list is empty.</div>
+            <div style="margin-top: 16px; display: flex; justify-content: flex-end;">
+              <button class="btn danger sm hidden" id="clearItemsBtn" type="button">Clear All Items</button>
+            </div>
+          </div>
+
+          <div id="settingsTab" class="hidden">
+            <form id="settingsForm">
+              <div class="field">
+                <label for="cfgDisplayName">List Title</label>
+                <input id="cfgDisplayName" type="text" required />
+              </div>
+
+              <div class="field">
+                <label for="cfgEmoji">Reply Emoji</label>
+                <input id="cfgEmoji" type="text" maxlength="8" />
+                <div class="emoji-bar" id="emojiPicker">
+                  <button class="emoji-btn" type="button" data-emoji="🛒">🛒</button>
+                  <button class="emoji-btn" type="button" data-emoji="✅">✅</button>
+                  <button class="emoji-btn" type="button" data-emoji="📝">📝</button>
+                  <button class="emoji-btn" type="button" data-emoji="🔧">🔧</button>
+                  <button class="emoji-btn" type="button" data-emoji="🏠">🏠</button>
+                  <button class="emoji-btn" type="button" data-emoji="🎯">🎯</button>
+                  <button class="emoji-btn" type="button" data-emoji="📦">📦</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="cfgDelimiter">Item Delimiter (optional)</label>
+                <input id="cfgDelimiter" type="text" maxlength="8" placeholder="Leave blank for new lines only" />
+                <div class="emoji-bar" id="delimiterPicker">
+                  <button class="btn sm" type="button" data-delim="">New lines only</button>
+                  <button class="btn sm" type="button" data-delim=",">, Comma</button>
+                  <button class="btn sm" type="button" data-delim="-">- Dash</button>
+                  <button class="btn sm" type="button" data-delim=";">; Semicolon</button>
+                  <button class="btn sm" type="button" data-delim="|">| Pipe</button>
+                </div>
+                <p class="hint" style="margin-top: 6px; margin-bottom: 0;">
+                  New lines always split items. Use <code>,</code> for groceries (<code>milk, eggs</code>) or <code>-</code> for dashed lists (<code>- Mop</code>); hyphenated words like <code>dry-cleaning</code> stay intact.
+                </p>
+              </div>
+
+              <div class="toggle-row">
+                <div>
+                  <div class="title">Reply with confirmation when items are added</div>
+                  <div class="desc">When OFF, items are added silently until recalled with a keyword.</div>
+                </div>
+                <label class="switch">
+                  <input id="cfgConfirm" type="checkbox" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="field">
+                <label for="cfgListKeywords">Recall Keywords (comma-separated)</label>
+                <input id="cfgListKeywords" type="text" />
+              </div>
+
+              <div class="field">
+                <label for="cfgClearKeywords">Clear Keywords (comma-separated)</label>
+                <input id="cfgClearKeywords" type="text" />
+              </div>
+
+              <div class="field">
+                <label for="cfgHelpKeywords">Help Keywords (comma-separated)</label>
+                <input id="cfgHelpKeywords" type="text" />
+              </div>
+
+              <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                <button class="btn primary" type="submit">Save Settings</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const state = {
+      status: null,
+      chats: [],
+      selectedKey: null,
+      items: [],
+      activeTab: "items",
+      setupOpen: false,
+      qrObjectUrl: null,
+    };
+
+    const el = (id) => document.getElementById(id);
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const node = el("toast");
+      node.textContent = msg;
+      node.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => node.classList.remove("show"), 2600);
+    }
+
+    async function apiJson(url, options = {}) {
+      const resp = await fetch(url, {
+        headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+        ...options,
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        const err = new Error(data.error || `Request failed (${resp.status})`);
+        err.data = data;
+        throw err;
+      }
+      return data;
+    }
+
+    function selectedChat() {
+      return state.chats.find((c) => c.chat_key === state.selectedKey) || null;
+    }
+
+    function renderStatus() {
+      const s = state.status;
+      if (!s) return;
+
+      const dot = el("statusDot");
+      const text = el("statusText");
+      dot.className = "dot";
+
+      if (!s.signal_api_reachable) {
+        dot.classList.add("error");
+        text.textContent = "Signal API unreachable";
+      } else if (!s.active_phone) {
+        dot.classList.add("connecting");
+        text.textContent = "Not linked";
+      } else if (s.ws_status === "connected") {
+        dot.classList.add("connected");
+        text.textContent = "Connected";
+      } else if (s.ws_status === "connecting") {
+        dot.classList.add("connecting");
+        text.textContent = "Connecting...";
+      } else {
+        dot.classList.add("error");
+        text.textContent = s.ws_status || "Disconnected";
+      }
+
+      const phonePill = el("phonePill");
+      if (s.active_phone) {
+        phonePill.textContent = s.active_phone;
+        phonePill.classList.remove("hidden");
+      } else {
+        phonePill.classList.add("hidden");
+      }
+
+      const showSetup = !s.active_phone || state.setupOpen;
+      el("setupSection").classList.toggle("hidden", !showSetup);
+      el("closeSetupBtn").classList.toggle("hidden", !s.active_phone);
+      el("workspace").classList.toggle("hidden", !s.active_phone);
+
+      if (!el("deviceNameInput").dataset.touched && s.device_name) {
+        el("deviceNameInput").value = s.device_name;
+      }
+
+      const switcher = el("accountSwitcher");
+      const btnWrap = el("accountButtons");
+      btnWrap.innerHTML = "";
+      if (s.accounts && s.accounts.length > 0) {
+        switcher.classList.remove("hidden");
+        for (const num of s.accounts) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = num === s.active_phone ? "btn primary sm" : "btn sm";
+          btn.textContent = num === s.active_phone ? `${num} (Active)` : `Use ${num}`;
+          btn.addEventListener("click", async () => {
+            try {
+              await apiJson("/api/account", {
+                method: "POST",
+                body: JSON.stringify({ phone_number: num }),
+              });
+              state.setupOpen = false;
+              showToast(`Switched to ${num}`);
+              await refreshAll();
+            } catch (err) {
+              showToast(err.message);
+            }
+          });
+          btnWrap.appendChild(btn);
+        }
+      } else {
+        switcher.classList.add("hidden");
+      }
+    }
+
+    function renderChatList() {
+      const container = el("chatList");
+      const query = el("groupFilter").value.trim().toLowerCase();
+      container.innerHTML = "";
+
+      const filtered = state.chats.filter((c) => {
+        if (!query) return true;
+        return (
+          c.display_name.toLowerCase().includes(query) ||
+          c.signal_name.toLowerCase().includes(query)
+        );
+      });
+
+      if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = state.chats.length === 0
+          ? "No Signal groups found yet. Create a group in Signal and click Refresh."
+          : "No groups match your filter.";
+        container.appendChild(empty);
+        return;
+      }
+
+      for (const chat of filtered) {
+        const row = document.createElement("div");
+        row.className = "chat-row" + (chat.chat_key === state.selectedKey ? " selected" : "");
+        row.addEventListener("click", () => selectChat(chat.chat_key));
+
+        const meta = document.createElement("div");
+        meta.className = "chat-meta";
+
+        const title = document.createElement("div");
+        title.className = "chat-title";
+        title.textContent = `${chat.emoji ? chat.emoji + " " : ""}${chat.display_name}`;
+        meta.appendChild(title);
+
+        const sub = document.createElement("div");
+        sub.className = "chat-sub";
+        const kindLabel = chat.kind === "note_to_self" ? "Personal chat" : chat.signal_name;
+        sub.textContent = chat.enabled ? `${kindLabel} • Active` : `${kindLabel} • Off`;
+        meta.appendChild(sub);
+
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = String(chat.item_count || 0);
+
+        const switchLabel = document.createElement("label");
+        switchLabel.className = "switch";
+        switchLabel.addEventListener("click", (ev) => ev.stopPropagation());
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = !!chat.enabled;
+        checkbox.addEventListener("change", async () => {
+          await toggleChatEnabled(chat, checkbox.checked);
+        });
+
+        const slider = document.createElement("span");
+        slider.className = "slider";
+
+        switchLabel.appendChild(checkbox);
+        switchLabel.appendChild(slider);
+
+        row.appendChild(meta);
+        row.appendChild(badge);
+        row.appendChild(switchLabel);
+        container.appendChild(row);
+      }
+    }
+
+    function renderDetail() {
+      const chat = selectedChat();
+      el("detailEmpty").classList.toggle("hidden", !!chat);
+      el("detailBody").classList.toggle("hidden", !chat);
+      if (!chat) return;
+
+      el("detailTitle").textContent = `${chat.emoji ? chat.emoji + " " : ""}${chat.display_name}`;
+      el("detailSub").textContent = chat.enabled
+        ? `Listening in Signal (${chat.signal_name}) • Recall: ${chat.list_keywords.join(", ")}`
+        : `Disabled in Signal (${chat.signal_name}) — toggle ON to activate`;
+
+      el("sendSignalBtn").disabled = !chat.enabled;
+      const delim = (chat.item_delimiter || "").trim();
+      if (!delim) {
+        el("addItemHint").textContent = "Each new line is added as one item (commas and dashes stay intact).";
+      } else if (delim === "-") {
+        el("addItemHint").textContent = "Splits on new lines and '-' markers (e.g. - Mop). Commas and hyphenated words stay intact.";
+      } else if (delim === ",") {
+        el("addItemHint").textContent = "Splits on new lines and ',' (e.g. milk, eggs).";
+      } else {
+        el("addItemHint").textContent = `Splits on new lines and '${delim}'.`;
+      }
+
+      // Tabs
+      document.querySelectorAll(".tab").forEach((t) => {
+        t.classList.toggle("active", t.dataset.tab === state.activeTab);
+      });
+      el("itemsTab").classList.toggle("hidden", state.activeTab !== "items");
+      el("settingsTab").classList.toggle("hidden", state.activeTab !== "settings");
+
+      // Items list
+      const listNode = el("itemsList");
+      listNode.innerHTML = "";
+      el("itemsEmpty").classList.toggle("hidden", state.items.length > 0);
+      el("clearItemsBtn").classList.toggle("hidden", state.items.length === 0);
+
+      for (const item of state.items) {
+        const li = document.createElement("li");
+        li.className = "item-row";
+
+        const left = document.createElement("div");
+        left.className = "item-left";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "check-btn";
+        btn.title = "Check off & remove";
+        btn.textContent = "✓";
+        btn.addEventListener("click", () => deleteItem(chat.chat_key, item.id));
+
+        const name = document.createElement("span");
+        name.className = "item-name";
+        name.textContent = item.name;
+
+        left.appendChild(btn);
+        left.appendChild(name);
+        li.appendChild(left);
+
+        if (item.added_by) {
+          const by = document.createElement("span");
+          by.className = "item-by";
+          by.textContent = item.added_by === "web-ui" ? "Web UI" : item.added_by;
+          li.appendChild(by);
+        }
+
+        listNode.appendChild(li);
+      }
+    }
+
+    function populateSettingsForm(chat) {
+      if (!chat) return;
+      el("cfgDisplayName").value = chat.display_name || "";
+      el("cfgEmoji").value = chat.emoji || "";
+      el("cfgDelimiter").value = chat.item_delimiter || "";
+      el("cfgConfirm").checked = !!chat.send_add_confirmation;
+      el("cfgListKeywords").value = (chat.list_keywords || []).join(", ");
+      el("cfgClearKeywords").value = (chat.clear_keywords || []).join(", ");
+      el("cfgHelpKeywords").value = (chat.help_keywords || []).join(", ");
+    }
+
+    async function loadStatus() {
+      const prevPhone = state.status ? state.status.active_phone : null;
+      state.status = await apiJson("/api/status");
+      if (!prevPhone && state.status.active_phone) {
+        state.setupOpen = false;
+        showToast(`Linked ${state.status.active_phone}`);
+        await loadChats();
+      }
+      renderStatus();
+    }
+
+    async function loadChats() {
+      const data = await apiJson("/api/chats");
+      state.chats = data.chats || [];
+      const warn = el("groupsWarning");
+      if (data.warning) {
+        warn.textContent = data.warning;
+        warn.classList.remove("hidden");
+      } else {
+        warn.classList.add("hidden");
+      }
+
+      if (!state.selectedKey || !selectedChat()) {
+        const firstEnabled = state.chats.find((c) => c.enabled) || state.chats[0] || null;
+        state.selectedKey = firstEnabled ? firstEnabled.chat_key : null;
+        populateSettingsForm(selectedChat());
+      }
+      renderChatList();
+      if (state.selectedKey) {
+        await loadItems(state.selectedKey);
+      } else {
+        renderDetail();
+      }
+    }
+
+    async function loadItems(chatKey) {
+      const data = await apiJson(`/api/items?chat_key=${encodeURIComponent(chatKey)}`);
+      if (state.selectedKey !== chatKey) return;
+      state.items = data.items || [];
+      const chat = selectedChat();
+      if (chat) chat.item_count = state.items.length;
+      renderChatList();
+      renderDetail();
+    }
+
+    async function selectChat(chatKey) {
+      state.selectedKey = chatKey;
+      populateSettingsForm(selectedChat());
+      renderChatList();
+      await loadItems(chatKey);
+    }
+
+    async function toggleChatEnabled(chat, enabled) {
+      try {
+        const res = await apiJson("/api/chats", {
+          method: "PUT",
+          body: JSON.stringify({ ...chat, enabled }),
+        });
+        const idx = state.chats.findIndex((c) => c.chat_key === chat.chat_key);
+        if (idx >= 0) state.chats[idx] = { ...state.chats[idx], ...res.chat };
+        if (enabled && state.selectedKey !== chat.chat_key) {
+          state.selectedKey = chat.chat_key;
+          populateSettingsForm(selectedChat());
+          await loadItems(chat.chat_key);
+        } else {
+          renderChatList();
+          renderDetail();
+        }
+        showToast(`${enabled ? "Enabled" : "Disabled"} "${res.chat.display_name}"`);
+      } catch (err) {
+        showToast(err.message);
+        await loadChats();
+      }
+    }
+
+    async function deleteItem(chatKey, itemId) {
+      try {
+        const data = await apiJson(
+          `/api/items/${itemId}?chat_key=${encodeURIComponent(chatKey)}`,
+          { method: "DELETE" }
+        );
+        state.items = data.items || [];
+        const chat = selectedChat();
+        if (chat) chat.item_count = state.items.length;
+        renderChatList();
+        renderDetail();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function loadQrCode() {
+      const qrBox = el("qrBox");
+      const alertBox = el("setupAlert");
+      alertBox.className = "hidden";
+      alertBox.innerHTML = "";
+      qrBox.textContent = "Generating QR code...";
+
+      const name = el("deviceNameInput").value.trim() || "signal-lists";
+      try {
+        const resp = await fetch(`/api/qr?device_name=${encodeURIComponent(name)}&t=${Date.now()}`);
+        if (!resp.ok) {
+          const errData = await resp.json().catch(() => ({}));
+          const detail = errData.error || `Failed (${resp.status})`;
+          qrBox.textContent = "QR code unavailable.";
+          alertBox.className = "alert err";
+          alertBox.textContent = detail;
+          if (errData.signal_api_mode === "json-rpc" || detail.toLowerCase().includes("json-rpc")) {
+            const br = document.createElement("br");
+            const note = document.createElement("span");
+            note.textContent = "Your signal-api container rejected QR linking in json-rpc mode. Temporarily run:";
+            const code = document.createElement("code");
+            code.textContent = "SIGNAL_API_MODE=normal docker compose up -d signal-api";
+            alertBox.appendChild(br);
+            alertBox.appendChild(note);
+            alertBox.appendChild(document.createElement("br"));
+            alertBox.appendChild(code);
+          }
+          return;
+        }
+        const blob = await resp.blob();
+        if (state.qrObjectUrl) URL.revokeObjectURL(state.qrObjectUrl);
+        state.qrObjectUrl = URL.createObjectURL(blob);
+        qrBox.innerHTML = "";
+        const img = document.createElement("img");
+        img.src = state.qrObjectUrl;
+        img.alt = "Signal Link QR Code";
+        qrBox.appendChild(img);
+      } catch (err) {
+        qrBox.textContent = "Could not load QR code.";
+        alertBox.className = "alert err";
+        alertBox.textContent = err.message;
+      }
+    }
+
+    async function refreshAll() {
+      await loadStatus();
+      if (state.status && state.status.active_phone) {
+        await loadChats();
+      }
+    }
+
+    // Event bindings
+    el("deviceNameInput").addEventListener("input", (ev) => {
+      ev.target.dataset.touched = "1";
+    });
+
+    el("toggleSetupBtn").addEventListener("click", () => {
+      state.setupOpen = !state.setupOpen;
+      renderStatus();
+    });
+
+    el("closeSetupBtn").addEventListener("click", () => {
+      state.setupOpen = false;
+      renderStatus();
+    });
+
+    el("loadQrBtn").addEventListener("click", loadQrCode);
+    el("refreshGroupsBtn").addEventListener("click", async () => {
+      await loadChats();
+      showToast("Refreshed Signal groups");
+    });
+
+    el("groupFilter").addEventListener("input", renderChatList);
+
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeTab = btn.dataset.tab;
+        if (state.activeTab === "settings") populateSettingsForm(selectedChat());
+        renderDetail();
+      });
+    });
+
+    document.querySelectorAll("#emojiPicker .emoji-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        el("cfgEmoji").value = btn.dataset.emoji;
+      });
+    });
+
+    document.querySelectorAll("#delimiterPicker button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        el("cfgDelimiter").value = btn.dataset.delim;
+      });
+    });
+
+    el("addItemForm").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const chat = selectedChat();
+      const input = el("addItemInput");
+      const text = input.value.trim();
+      if (!chat || !text) return;
+      try {
+        const data = await apiJson("/api/items", {
+          method: "POST",
+          body: JSON.stringify({ chat_key: chat.chat_key, text }),
+        });
+        input.value = "";
+        state.items = data.items || [];
+        chat.item_count = state.items.length;
+        renderChatList();
+        renderDetail();
+        if (data.duplicates && data.duplicates.length && (!data.added || !data.added.length)) {
+          showToast(`Already on list: ${data.duplicates.join(", ")}`);
+        }
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    el("clearItemsBtn").addEventListener("click", async () => {
+      const chat = selectedChat();
+      if (!chat) return;
+      if (!window.confirm(`Clear all items from "${chat.display_name}"?`)) return;
+      try {
+        await apiJson("/api/items/clear", {
+          method: "POST",
+          body: JSON.stringify({ chat_key: chat.chat_key }),
+        });
+        state.items = [];
+        chat.item_count = 0;
+        renderChatList();
+        renderDetail();
+        showToast(`Cleared "${chat.display_name}"`);
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    el("sendSignalBtn").addEventListener("click", async () => {
+      const chat = selectedChat();
+      if (!chat) return;
+      try {
+        await apiJson("/api/items/send", {
+          method: "POST",
+          body: JSON.stringify({ chat_key: chat.chat_key }),
+        });
+        showToast(`Sent "${chat.display_name}" to Signal`);
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    el("settingsForm").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const chat = selectedChat();
+      if (!chat) return;
+      try {
+        const res = await apiJson("/api/chats", {
+          method: "PUT",
+          body: JSON.stringify({
+            ...chat,
+            display_name: el("cfgDisplayName").value.trim(),
+            emoji: el("cfgEmoji").value.trim(),
+            item_delimiter: el("cfgDelimiter").value.trim(),
+            send_add_confirmation: el("cfgConfirm").checked,
+            list_keywords: el("cfgListKeywords").value,
+            clear_keywords: el("cfgClearKeywords").value,
+            help_keywords: el("cfgHelpKeywords").value,
+          }),
+        });
+        const idx = state.chats.findIndex((c) => c.chat_key === chat.chat_key);
+        if (idx >= 0) state.chats[idx] = { ...state.chats[idx], ...res.chat };
+        renderChatList();
+        renderDetail();
+        showToast(`Saved settings for "${res.chat.display_name}"`);
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    // Initial load + gentle polling
+    refreshAll();
+    setInterval(async () => {
+      try {
+        await loadStatus();
+        if (state.status && state.status.active_phone && state.selectedKey && state.activeTab === "items") {
+          await loadItems(state.selectedKey);
+        }
+      } catch (_) {}
+    }, 4000);
+  </script>
+</body>
+</html>
